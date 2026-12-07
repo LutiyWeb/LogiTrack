@@ -86,9 +86,9 @@ describe('seed domain calculations', () => {
   it('generates HOS shift note explaining 10-hour reset and whether pickup waits', () => {
     const waitingBackhaul = draftToLoad(backhaulPreset, 'wait-ok');
     const note = shiftNote(truck214, waitingBackhaul);
-    expect(note).toContain('Ця ділянка — 9 год.');
-    expect(note).toContain('До кінця зміни 3.5 год.');
-    expect(note).toContain('Завантаження може зачекати, тож вантаж лишається.');
+    expect(note).toContain('This leg is 9 h.');
+    expect(note).toContain('3.5 h left on shift.');
+    expect(note).toContain('Pickup window waits for the rest period, so this load works.');
 
     const urgentOffer = backhaulOffers.find(
       (offer) => offer.id === 'southern-express',
@@ -96,7 +96,7 @@ describe('seed domain calculations', () => {
     const urgentLoad = draftToLoad(urgentOffer.draft, 'urgent');
     const urgentNote = shiftNote(truck214, urgentLoad);
     expect(urgentNote).toContain(
-      'Завантаження не чекає, тож цей вантаж відпадає.',
+      'Pickup window will not wait, so this load is a no-go.',
     );
   });
 

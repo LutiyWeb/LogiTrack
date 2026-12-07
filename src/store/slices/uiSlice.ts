@@ -1,11 +1,12 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { pick } from '../../i18n';
 import type { MenuItem } from '../../navigation';
 import type { RunStatus } from '../../runs/seed';
 
 export type StatusFilter = 'All' | RunStatus;
 
 export const carrierProfile = {
-  dispatcherRole: 'Старший диспетчер',
+  dispatcherRole: pick('Senior Dispatcher', 'Старший диспетчер'),
   carrierName: 'LogiTrack Freight LLC',
   mcNumber: 'MC-849201',
   dotNumber: 'USDOT 3194820',

@@ -1,3 +1,5 @@
+import { pick } from '../i18n';
+
 /** Обязательные расходы перевозчика (настройка в «Фінанси»). */
 export type FixedCosts = {
   lease: number;
@@ -24,17 +26,17 @@ export const defaultFinanceSettings: FinanceSettings = {
   monthlyGoal: 5000,
 };
 
-export const MONTH_LABEL = 'жовтень 2026';
+export const MONTH_LABEL = pick('October 2026', 'жовтень 2026');
 
 /** Прошедшие недели месяца (стартовые данные). Текущая неделя считается из рейсов. */
 export const pastWeeks = [
-  { label: '1–5 жовт.', revenue: 9200, miles: 3000 },
-  { label: '6–12 жовт.', revenue: 10400, miles: 3350 },
-  { label: '13–19 жовт.', revenue: 8800, miles: 2950 },
-  { label: '20–26 жовт.', revenue: 9600, miles: 3150 },
+  { label: pick('Oct 1–5', '1–5 жовт.'), revenue: 9200, miles: 3000 },
+  { label: pick('Oct 6–12', '6–12 жовт.'), revenue: 10400, miles: 3350 },
+  { label: pick('Oct 13–19', '13–19 жовт.'), revenue: 8800, miles: 2950 },
+  { label: pick('Oct 20–26', '20–26 жовт.'), revenue: 9600, miles: 3150 },
 ];
 
-export const CURRENT_WEEK_LABEL = '27–31 жовт.';
+export const CURRENT_WEEK_LABEL = pick('Oct 27–31', '27–31 жовт.');
 
 export type WeekResult = { label: string; revenue: number; miles: number; costs: number };
 

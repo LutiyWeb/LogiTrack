@@ -1,5 +1,5 @@
 import type { Driver } from '../drivers/drivers';
-import { t } from '../i18n';
+import { pick, t } from '../i18n';
 import type { InboxLoad } from '../inbox/inbox';
 import { SEED_NOW, placeName, type Run } from '../runs/seed';
 
@@ -29,10 +29,45 @@ export type CalendarEvent = {
 export const TODAY = SEED_NOW.slice(0, 10);
 
 export const seedReminders: Reminder[] = [
-  { id: 'r1', date: '2026-10-28', inboxId: 'plan-texas', done: false, text: 'Переспитати Blue Ridge Logistics: чи підтверджено Dallas → Atlanta на 5 листопада.' },
-  { id: 'r2', date: '2026-10-28', done: false, text: 'Нагадати Dana Brooks продовжити медсправку.' },
-  { id: 'r3', date: '2026-10-30', inboxId: 'plan-newjersey', done: false, text: 'Переспитати Northbound: Newark → Columbus на 3 листопада.' },
-  { id: 'r4', date: '2026-11-08', inboxId: 'plan-arizona', done: false, text: 'Переспитати Crestline: Phoenix → New York на 11 листопада, узгодити ставку.' },
+  {
+    id: 'r1',
+    date: '2026-10-28',
+    inboxId: 'plan-texas',
+    done: false,
+    text: pick(
+      'Follow up with Blue Ridge Logistics: confirm Dallas → Atlanta for Nov 5.',
+      'Переспитати Blue Ridge Logistics: чи підтверджено Dallas → Atlanta на 5 листопада.',
+    ),
+  },
+  {
+    id: 'r2',
+    date: '2026-10-28',
+    done: false,
+    text: pick(
+      'Remind Dana Brooks to renew her medical card.',
+      'Нагадати Dana Brooks продовжити медсправку.',
+    ),
+  },
+  {
+    id: 'r3',
+    date: '2026-10-30',
+    inboxId: 'plan-newjersey',
+    done: false,
+    text: pick(
+      'Check in with Northbound: Newark → Columbus for Nov 3.',
+      'Переспитати Northbound: Newark → Columbus на 3 листопада.',
+    ),
+  },
+  {
+    id: 'r4',
+    date: '2026-11-08',
+    inboxId: 'plan-arizona',
+    done: false,
+    text: pick(
+      'Follow up with Crestline: Phoenix → New York for Nov 11, finalize rate.',
+      'Переспитати Crestline: Phoenix → New York на 11 листопада, узгодити ставку.',
+    ),
+  },
 ];
 
 const day = (iso: string) => iso.slice(0, 10);

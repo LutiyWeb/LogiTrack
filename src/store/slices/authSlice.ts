@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import { t } from '../../i18n';
+import { pick, t } from '../../i18n';
 
 export type UserRole = 'manager' | 'dispatcher' | 'driver';
 
@@ -22,6 +22,8 @@ export type RolePermissions = {
   canEditTargets: boolean;
   /** Раздел «Фінанси»: маржа и расходы компании — только владелец. */
   canViewFinance: boolean;
+  /** «Скинути всі дані» стирає данные всей компании — только менеджер. */
+  canResetData: boolean;
 };
 
 export const users: User[] = [
@@ -31,9 +33,11 @@ export const users: User[] = [
     email: 'sarah@logitrack.app',
     password: 'logitrack2026',
     role: 'manager',
-    roleTitle: 'Менеджер автопарку',
-    summary:
+    roleTitle: pick('Fleet Manager', 'Менеджер автопарку'),
+    summary: pick(
+      'Full access: fleet overview, load dispatch, finance, and profitability targets.',
       'Повний доступ: огляд автопарку, призначення вантажів і цілі прибутковості.',
+    ),
   },
   {
     id: 'dispatcher',
@@ -41,9 +45,11 @@ export const users: User[] = [
     email: 'alex@logitrack.app',
     password: 'logitrack2026',
     role: 'dispatcher',
-    roleTitle: 'Старший диспетчер',
-    summary:
+    roleTitle: pick('Senior Dispatcher', 'Старший диспетчер'),
+    summary: pick(
+      'Operations access: overview, runs, load board, and load statuses. Company targets are read-only.',
       'Операційний доступ: огляд, рейси, біржа вантажів і статуси вантажів. Цілі компанії — лише перегляд.',
+    ),
   },
   {
     id: 'driver',
@@ -51,9 +57,11 @@ export const users: User[] = [
     email: 'marcus@logitrack.app',
     password: 'logitrack2026',
     role: 'driver',
-    roleTitle: 'Водій · Тягач 214',
-    summary:
+    roleTitle: pick('Driver · Truck 214', 'Водій · Тягач 214'),
+    summary: pick(
+      'Driver access: view assigned runs and update load delivery status only.',
       'Доступ водія: лише перегляд своїх рейсів і зміна статусу доставки вантажу.',
+    ),
     assignedRunId: '214',
   },
 ];
@@ -66,6 +74,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, RolePermissions> = {
     canUpdateLoadStatus: true,
     canEditTargets: true,
     canViewFinance: true,
+    canResetData: true,
   },
   dispatcher: {
     canViewOverview: true,
@@ -74,6 +83,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, RolePermissions> = {
     canUpdateLoadStatus: true,
     canEditTargets: false,
     canViewFinance: false,
+    canResetData: false,
   },
   driver: {
     canViewOverview: false,
@@ -82,6 +92,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, RolePermissions> = {
     canUpdateLoadStatus: true,
     canEditTargets: false,
     canViewFinance: false,
+    canResetData: false,
   },
 };
 

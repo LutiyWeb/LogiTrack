@@ -9,7 +9,7 @@ import { addLoad } from '../../store/slices/runsSlice';
 import { backhaulPreset } from '../../runs/seed';
 import { createAppStore } from '../../store/store';
 
-describe('Фінанси', () => {
+describe('Finance', () => {
   it('counts break-even from fixed and per-mile costs', () => {
     const store = createAppStore();
     const before = selectMonthResult(store.getState());
@@ -18,7 +18,7 @@ describe('Фінанси', () => {
     expect(before.costs).toBe(47100);
     expect(before.milesToBreakeven).toBe(282);
 
-    // Зворотний вантаж Тягача 214 виводить місяць у плюс.
+    // Adding backhaul to Truck 214 brings the month into profit.
     store.dispatch(addLoad({ runId: '214', draft: backhaulPreset }));
     expect(selectMonthResult(store.getState()).profit).toBeGreaterThan(0);
 
@@ -32,13 +32,13 @@ describe('Фінанси', () => {
     store.dispatch(loginAsUser('manager'));
     const { unmount } = render(<App customStore={store} />);
 
-    await user.click(screen.getByRole('button', { name: 'Фінанси' }));
-    expect(screen.getByText('До беззбитковості: ще $450 ≈ 282 милі')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Finance' }));
+    expect(screen.getByText('To break-even: $450 left ≈ 282 mi')).toBeInTheDocument();
     unmount();
 
     const dispatcherStore = createAppStore();
     dispatcherStore.dispatch(loginAsUser('dispatcher'));
     render(<App customStore={dispatcherStore} />);
-    expect(screen.queryByRole('button', { name: 'Фінанси' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Finance' })).not.toBeInTheDocument();
   });
 });

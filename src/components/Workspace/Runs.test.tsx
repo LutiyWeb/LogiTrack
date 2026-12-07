@@ -12,77 +12,77 @@ describe('LogiTrack CRM UI flows', () => {
     testStore.dispatch(loginAsUser('dispatcher'));
     render(<App customStore={testStore} />);
 
-    expect(screen.getByRole('heading', { name: 'Рейси' })).toBeInTheDocument();
-    expect(screen.getByText('Тягач 214')).toBeInTheDocument();
-    expect(screen.getAllByText('Повернення порожнім').length).toBeGreaterThan(
+    expect(screen.getByRole('heading', { name: 'Runs' })).toBeInTheDocument();
+    expect(screen.getByText('Truck 214')).toBeInTheDocument();
+    expect(screen.getAllByText('Empty return').length).toBeGreaterThan(
       0,
     );
     expect(
       screen.getByText(
-        /Під вантажем 700 миль · Порожніх 710 миль · Загалом \$2\.27 \/ милю/,
+        /Loaded 700 mi · Empty 710 mi · All-in \$2\.27\/mi/,
       ),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Тягач 214/i }));
+    await user.click(screen.getByRole('button', { name: /Truck 214/i }));
 
     expect(
-      screen.getByRole('heading', { name: 'Тягач 214' }),
+      screen.getByRole('heading', { name: 'Truck 214' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: '← До рейсів' }),
+      screen.getByRole('button', { name: '← Back to runs' }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText('700 миль').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('710 миль').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('700 mi').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('710 mi').length).toBeGreaterThan(0);
     expect(screen.getAllByText('$3,200').length).toBeGreaterThan(0);
     expect(
-      screen.getByText('Чистий $1,409 · Витрати $1,791'),
+      screen.getByText('Net $1,409 · Cost $1,791'),
     ).toBeInTheDocument();
     expect(screen.getByText('$2.27')).toBeInTheDocument();
 
     const offersBoard = screen.getByRole('region', {
-      name: 'Біржа вантажів',
+      name: 'Load board',
     });
     const assignButtons = within(offersBoard).getAllByRole('button', {
-      name: 'Призначити вантаж',
+      name: 'Assign load',
     });
     expect(assignButtons[1]).toBeDisabled();
     expect(assignButtons[1]).toHaveAttribute(
       'title',
-      'Конфлікт годин водіння: завантаження о 17:00 не чекає обов’язкового 10-годинного відпочинку',
+      'HOS conflict: 5:00 PM pickup does not allow the required 10-hour rest',
     );
 
     await user.click(
       within(offersBoard).getAllByRole('button', {
-        name: 'Заповнити форму',
+        name: 'Fill form',
       })[0],
     );
-    const modal = screen.getByRole('dialog', { name: 'Додати вантаж' });
-    expect(within(modal).getByLabelText('Тягач / водій')).toBeInTheDocument();
+    const modal = screen.getByRole('dialog', { name: 'Add load' });
+    expect(within(modal).getByLabelText('Truck / driver')).toBeInTheDocument();
 
     await user.click(
       within(modal).getByRole('button', {
-        name: 'Заповнити: Blue Ridge Logistics',
+        name: 'Fill preset: Blue Ridge Logistics',
       }),
     );
     await user.click(
-      within(modal).getByRole('button', { name: 'Додати вантаж' }),
+      within(modal).getByRole('button', { name: 'Add load' }),
     );
 
-    expect(screen.getByText('1,190 миль')).toBeInTheDocument();
-    expect(screen.getAllByText('215 миль').length).toBeGreaterThan(0);
+    expect(screen.getByText('1,190 mi')).toBeInTheDocument();
+    expect(screen.getAllByText('215 mi').length).toBeGreaterThan(0);
     expect(screen.getByText('$5,300')).toBeInTheDocument();
     expect(
-      screen.getByText('Чистий $3,516 · Витрати $1,784'),
+      screen.getByText('Net $3,516 · Cost $1,784'),
     ).toBeInTheDocument();
     expect(screen.getByText('$3.77')).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Ця ділянка — 9 год\. До кінця зміни 3\.5 год\. Водій доїжджає залишок годин, потім потрібен 10-годинний відпочинок/,
+        /This leg is 9 h\. 3\.5 h left on shift\. Driver finishes remaining hours, then must take a 10-hour rest/,
       ),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Рейси' }));
-    expect(screen.getByRole('heading', { name: 'Рейси' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Runs' }));
+    expect(screen.getByRole('heading', { name: 'Runs' })).toBeInTheDocument();
   });
 
   it('filters runs by BOL search, adds $150 Detention fee, and navigates to Customers & billing with Create invoice', async () => {
@@ -91,35 +91,35 @@ describe('LogiTrack CRM UI flows', () => {
     testStore.dispatch(loginAsUser('dispatcher'));
     render(<App customStore={testStore} />);
 
-    const searchInput = screen.getByLabelText('Пошук рейсів');
+    const searchInput = screen.getByLabelText('Search runs');
     await user.type(searchInput, '44821');
-    expect(screen.getByText('Тягач 214')).toBeInTheDocument();
-    expect(screen.queryByText('Тягач 118')).not.toBeInTheDocument();
+    expect(screen.getByText('Truck 214')).toBeInTheDocument();
+    expect(screen.queryByText('Truck 118')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Тягач 214/i }));
-    await user.click(screen.getByRole('button', { name: 'Ще' }));
+    await user.click(screen.getByRole('button', { name: /Truck 214/i }));
+    await user.click(screen.getByRole('button', { name: 'More' }));
     await user.click(
-      screen.getByRole('menuitem', { name: '+ $150 за простій' }),
+      screen.getByRole('menuitem', { name: '+ $150 detention' }),
     );
-    expect(screen.getByText('+$150 за простій')).toBeInTheDocument();
+    expect(screen.getByText('+$150 detention')).toBeInTheDocument();
     expect(
-      screen.getByText(/Додано \$150 за простій до Hart Freight/),
+      screen.getByText(/Added \$150 detention to Hart Freight/),
     ).toBeInTheDocument();
 
     await user.click(
-      screen.getByRole('button', { name: 'Клієнти та рахунки' }),
+      screen.getByRole('button', { name: 'Customers & billing' }),
     );
     expect(
-      screen.getByRole('heading', { name: 'Клієнти та рахунки' }),
+      screen.getByRole('heading', { name: 'Customers & billing' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Hart Freight')).toBeInTheDocument();
     expect(screen.getByText('Bluegrass Retail')).toBeInTheDocument();
-    expect(screen.getAllByText('Брокер').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Вантажовідправник').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Broker').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Shipper').length).toBeGreaterThan(0);
 
-    await user.click(screen.getByRole('button', { name: 'Виставити рахунок' }));
+    await user.click(screen.getByRole('button', { name: 'Send invoice' }));
     expect(
-      screen.queryByRole('button', { name: 'Виставити рахунок' }),
+      screen.queryByRole('button', { name: 'Send invoice' }),
     ).not.toBeInTheDocument();
   });
 
@@ -129,38 +129,39 @@ describe('LogiTrack CRM UI flows', () => {
     testStore.dispatch(loginAsUser('dispatcher'));
     render(<App customStore={testStore} />);
 
-    await user.click(screen.getByRole('button', { name: 'Огляд' }));
-    expect(screen.getByRole('heading', { name: 'Огляд' })).toBeInTheDocument();
-    expect(screen.getByText(/Чистий прибуток \$/)).toBeInTheDocument();
-    expect(screen.getByText('$/милю загалом')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Overview' }));
+    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(screen.getByText(/Run margin \$/)).toBeInTheDocument();
+    expect(screen.getByText('All-in $/mi')).toBeInTheDocument();
 
     const alertsSection = screen.getByRole('region', {
-      name: 'Сповіщення диспетчера',
+      name: 'Dispatch alerts',
     });
-    expect(within(alertsSection).getByText(/Почніть тут:/)).toBeInTheDocument();
+    expect(within(alertsSection).getByText(/Start here:/)).toBeInTheDocument();
     expect(
-      within(alertsSection).getByText('Тягач 214 · Marcus Hill'),
+      within(alertsSection).getByText('Truck 214 · Marcus Hill'),
     ).toBeInTheDocument();
     expect(
-      within(alertsSection).getByText('Тягач 118 · Dana Brooks'),
+      within(alertsSection).getByText('Truck 118 · Dana Brooks'),
     ).toBeInTheDocument();
 
     await user.click(
       within(alertsSection).getAllByRole('button', {
-        name: 'Знайти зворотний вантаж',
+        name: 'Find backhaul',
       })[0],
     );
     expect(
-      screen.getByRole('heading', { name: 'Тягач 214' }),
+      screen.getByRole('heading', { name: 'Truck 214' }),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Акаунт' }));
-    expect(screen.getByRole('heading', { name: 'Акаунт' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Account' }));
+    expect(screen.getByRole('heading', { name: 'Account' })).toBeInTheDocument();
     expect(screen.getByText('LogiTrack Freight LLC')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Скинути всі дані' }));
-    await user.click(screen.getByRole('button', { name: 'Рейси' }));
-    expect(screen.getByRole('heading', { name: 'Рейси' })).toBeInTheDocument();
+    // Dispatcher cannot reset data: button is manager-only.
+    expect(screen.queryByRole('button', { name: 'Reset all data' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Runs' }));
+    expect(screen.getByRole('heading', { name: 'Runs' })).toBeInTheDocument();
   });
 
   it('validates login credentials and supports one-click quick login', async () => {
@@ -173,15 +174,15 @@ describe('LogiTrack CRM UI flows', () => {
     ).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Email'), 'alex@logitrack.app');
-    await user.type(screen.getByLabelText('Пароль'), 'wrongpass');
-    await user.click(screen.getByRole('button', { name: 'Увійти' }));
+    await user.type(screen.getByLabelText('Password'), 'wrongpass');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Невірний email або пароль',
+      'Invalid email or password',
     );
 
-    await user.click(screen.getByRole('button', { name: 'Вхід' }));
-    expect(screen.getByRole('heading', { name: 'Рейси' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Quick sign in' }));
+    expect(screen.getByRole('heading', { name: 'Runs' })).toBeInTheDocument();
   });
 
   it('enforces RBAC permissions, personal driver run list, POD/invoice workflow, and DispatchLog notes', async () => {
@@ -190,50 +191,50 @@ describe('LogiTrack CRM UI flows', () => {
     render(<App customStore={testStore} />);
 
     await user.click(
-      screen.getByRole('button', { name: 'Увійти як Marcus Hill' }),
+      screen.getByRole('button', { name: 'Sign in as Marcus Hill' }),
     );
     expect(
-      screen.queryByRole('button', { name: 'Огляд' }),
+      screen.queryByRole('button', { name: 'Overview' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Клієнти та рахунки' }),
+      screen.queryByRole('button', { name: 'Customers & billing' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText('Тягач 214')).toBeInTheDocument();
-    expect(screen.queryByText('Тягач 118')).not.toBeInTheDocument();
+    expect(screen.getByText('Truck 214')).toBeInTheDocument();
+    expect(screen.queryByText('Truck 118')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Тягач 214/i }));
+    await user.click(screen.getByRole('button', { name: /Truck 214/i }));
     expect(
-      screen.queryByRole('button', { name: 'Додати з черги' }),
+      screen.queryByRole('button', { name: 'Add from inbox' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByLabelText('Статус вантажу Hart Freight'),
+      screen.getByLabelText('Status for Hart Freight'),
     ).toBeInTheDocument();
 
     await user.click(
-      screen.getByRole('button', { name: 'Підтвердити доставку' }),
+      screen.getByRole('button', { name: 'Confirm POD' }),
     );
-    expect(screen.getByText('Доставку підтверджено')).toBeInTheDocument();
+    expect(screen.getByText('POD received')).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Виставити рахунок' }),
+      screen.queryByRole('button', { name: 'Send invoice' }),
     ).not.toBeInTheDocument();
 
     await user.type(
       screen.getByPlaceholderText(
-        'Запишіть дзвінок водія, номер рампи або нотатку брокера…',
+        'Driver call, dock update, or note…',
       ),
       'Signed BOL uploaded from cab',
     );
-    await user.click(screen.getByRole('button', { name: 'Додати запис' }));
+    await user.click(screen.getByRole('button', { name: 'Post note' }));
     expect(
       screen.getByText('Signed BOL uploaded from cab'),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Акаунт' }));
-    expect(screen.getByLabelText('Ім’я диспетчера')).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Account' }));
+    expect(screen.getByLabelText('Dispatcher name')).toBeDisabled();
 
     await user.click(
-      within(screen.getByLabelText('Акаунт')).getByRole('button', {
-        name: 'Вийти',
+      within(screen.getByLabelText('Account')).getByRole('button', {
+        name: 'Sign out',
       }),
     );
     expect(
@@ -241,13 +242,33 @@ describe('LogiTrack CRM UI flows', () => {
     ).toBeInTheDocument();
 
     await user.click(
-      screen.getByRole('button', { name: 'Увійти як Sarah Jenkins' }),
+      screen.getByRole('button', { name: 'Sign in as Sarah Jenkins' }),
     );
-    await user.click(screen.getByRole('button', { name: /Тягач 214/i }));
-    await user.click(screen.getByRole('button', { name: 'Виставити рахунок' }));
-    expect(screen.getByText('Рахунок виставлено')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Truck 214/i }));
+    await user.click(screen.getByRole('button', { name: 'Send invoice' }));
+    expect(screen.getByText('Invoiced')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Акаунт' }));
-    expect(screen.getByLabelText('Ім’я диспетчера')).not.toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Account' }));
+    expect(screen.getByLabelText('Dispatcher name')).not.toBeDisabled();
+
+    // Reset data is manager-only and requires confirmation.
+    await user.click(screen.getByRole('button', { name: 'Reset all data' }));
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    await user.click(within(screen.getByRole('alertdialog')).getAllByRole('button', { name: 'Cancel' })[1]);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('hides revenue, costs and $/mile from the driver in the open run', async () => {
+    const user = userEvent.setup();
+    const testStore = createAppStore();
+    testStore.dispatch(loginAsUser('driver'));
+    render(<App customStore={testStore} />);
+
+    const row = screen.queryByRole('button', { name: /Truck 214/i });
+    if (row) await user.click(row);
+    expect(screen.getByRole('heading', { name: 'Truck 214' })).toBeInTheDocument();
+    expect(screen.queryByText('Revenue')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Cost/)).not.toBeInTheDocument();
+    expect(screen.queryByText('All-in $/mi')).not.toBeInTheDocument();
   });
 });

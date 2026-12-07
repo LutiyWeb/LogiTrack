@@ -1,4 +1,5 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
+import { locale } from '../i18n';
 import authReducer, { createInitialAuthState } from './slices/authSlice';
 import chatsReducer, {
   createInitialChatsState,
@@ -35,7 +36,7 @@ import uiReducer, {
 } from './slices/uiSlice';
 
 // Поднимать версию, когда меняется форма сохранённого состояния.
-const STORAGE_KEY = 'logitrack_state_v10';
+const STORAGE_KEY = `logitrack_state_v11_${locale}`;
 
 const rootReducer = combineReducers({
   auth: authReducer,

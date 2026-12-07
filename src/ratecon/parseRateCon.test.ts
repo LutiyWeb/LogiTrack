@@ -120,7 +120,7 @@ describe('parseRateCon', () => {
       'Thanks for reading our updates this fall.',
     ]);
     expect(result.unrecognized).toBe(true);
-    expect(result.warnings[0]).toMatch(/не схожий на підтвердження ставки/);
+    expect(result.warnings[0]).toMatch(/does not look like a supported rate confirmation/);
     expect(result.draft.pickupCity).toBe('');
     expect(result.draft.customer).toBe('');
     expect(result.found).toEqual([]);
