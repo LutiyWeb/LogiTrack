@@ -1,4 +1,4 @@
-import { DATE_LOCALE, t } from '../i18n';
+import { DATE_LOCALE, pick, t } from '../i18n';
 
 export type RunStatus = 'Planned' | 'In transit' | 'Empty return' | 'Completed';
 
@@ -143,37 +143,37 @@ export const brokerDirectory: Record<string, BrokerInfo> = {
     kind: 'Broker',
     mc: 'MC-410294',
     creditScore: '98 · A+',
-    terms: 'Швидка оплата за 2 дні',
+    terms: pick('2-day Quick Pay', 'Швидка оплата за 2 дні'),
   },
   'Blue Ridge Logistics': {
     kind: 'Broker',
     mc: 'MC-582910',
     creditScore: '95 · A',
-    terms: 'Факторинг погоджено',
+    terms: pick('Factoring approved', 'Факторинг погоджено'),
   },
   'Midwest Steel Co.': {
     kind: 'Shipper',
     mc: 'MC-309182',
     creditScore: '92 · A',
-    terms: 'Оплата за 15 днів',
+    terms: pick('Net 15', 'Оплата за 15 днів'),
   },
   'Bluegrass Retail': {
     kind: 'Shipper',
     mc: 'MC-774120',
     creditScore: '96 · A+',
-    terms: 'Швидка оплата за 1 день',
+    terms: pick('1-day Quick Pay', 'Швидка оплата за 1 день'),
   },
   'Apex Industrial': {
     kind: 'Broker',
     mc: 'MC-619044',
     creditScore: '89 · B+',
-    terms: 'Оплата за 30 днів',
+    terms: pick('Net 30', 'Оплата за 30 днів'),
   },
   'Heartland Foods': {
     kind: 'Shipper',
     mc: 'MC-512800',
     creditScore: '94 · A',
-    terms: 'Факторинг погоджено',
+    terms: pick('Factoring approved', 'Факторинг погоджено'),
   },
 };
 
@@ -181,9 +181,9 @@ export function getBrokerInfo(customer: string): BrokerInfo {
   return (
     brokerDirectory[customer] ?? {
       kind: 'Broker',
-      mc: 'MC перевірено',
+      mc: pick('MC verified', 'MC перевірено'),
       creditScore: '90 · A-',
-      terms: 'Оплата за 30 днів',
+      terms: pick('Net 30', 'Оплата за 30 днів'),
     }
   );
 }
@@ -247,25 +247,29 @@ export const backhaulPreset: LoadDraft = {
   miles: '490',
   driveHours: '9',
   bol: '90214',
-  commodity: 'Напої в упаковці',
+  commodity: pick('Packaged beverages', 'Напої в упаковці'),
   status: 'Assigned',
 };
 
 export const backhaulOffers: BackhaulOffer[] = [
   {
     id: 'blue-ridge',
-    tag: 'Найкращий зворотний вантаж',
+    tag: pick('Best backhaul', 'Найкращий зворотний вантаж'),
     tone: 'recommended',
-    summary:
+    summary: pick(
+      '20 mi deadhead from Atlanta, delivers 15 mi from the Indianapolis yard. Morning pickup waits for the 10-hour rest.',
       '20 миль порожнім від Atlanta, доставка за 15 миль від бази в Indianapolis. Ранкове завантаження чекає 10-годинного відпочинку.',
+    ),
     draft: backhaulPreset,
   },
   {
     id: 'southern-express',
-    tag: 'Конфлікт годин водіння · Термінове завантаження',
+    tag: pick('HOS conflict · Tight pickup', 'Конфлікт годин водіння · Термінове завантаження'),
     tone: 'warning',
-    summary:
+    summary: pick(
+      '5:00 PM pickup today does not allow the required 10-hour rest after the 3.5 h remaining on shift.',
       'Завантаження сьогодні о 17:00 не чекає обов’язкового 10-годинного відпочинку після 3.5 год, що лишились у зміні.',
+    ),
     draft: {
       customer: 'Southern Express Brokerage',
       rate: '1950',
@@ -280,16 +284,18 @@ export const backhaulOffers: BackhaulOffer[] = [
       miles: '420',
       driveHours: '7.5',
       bol: '77410',
-      commodity: 'Охолоджені овочі та фрукти',
+      commodity: pick('Chilled produce', 'Охолоджені овочі та фрукти'),
       status: 'Assigned',
     },
   },
   {
     id: 'delta-freight',
-    tag: 'Великий порожній пробіг · Низька $/милю',
+    tag: pick('High deadhead · Low $/mi', 'Великий порожній пробіг · Низька $/милю'),
     tone: 'muted',
-    summary:
+    summary: pick(
+      '85 mi deadhead south to Macon plus 170 mi empty back from Effingham — keeps all-in $/mi low.',
       '85 миль порожнім на південь до Macon і 170 миль порожнім назад з Effingham — загальна $/милю лишається низькою.',
+    ),
     draft: {
       customer: 'Delta Freight Partners',
       rate: '1250',
@@ -304,7 +310,7 @@ export const backhaulOffers: BackhaulOffer[] = [
       miles: '560',
       driveHours: '10',
       bol: '61309',
-      commodity: 'Рулони паперу',
+      commodity: pick('Paper rolls', 'Рулони паперу'),
       status: 'Assigned',
     },
   },
@@ -330,10 +336,12 @@ const emptyMiles: Record<string, number> = {
 export const SEED_NOW = '2026-10-28T15:00';
 const seedNow = new Date(SEED_NOW);
 
+const truckLabel = (num: number) => pick(`Truck ${num}`, `Тягач ${num}`);
+
 export const runs: Run[] = [
   {
     id: '214',
-    truck: 'Тягач 214',
+    truck: truckLabel(214),
     driver: 'Marcus Hill',
     yardCity: 'Indianapolis',
     yardState: 'IN',
@@ -342,7 +350,7 @@ export const runs: Run[] = [
     location: {
       lng: -84.388,
       lat: 33.749,
-      label: 'Склад South Park Warehouse, Atlanta, GA',
+      label: pick('South Park Warehouse, Atlanta, GA', 'Склад South Park Warehouse, Atlanta, GA'),
       at: '2026-10-28T14:15',
     },
     loads: [
@@ -366,7 +374,7 @@ export const runs: Run[] = [
         miles: 700,
         driveHours: 12,
         bol: '44821',
-        commodity: 'Автозапчастини на палетах',
+        commodity: pick('Palletized auto parts', 'Автозапчастини на палетах'),
         status: 'Delivered',
         billingStatus: 'POD required',
       },
@@ -375,24 +383,30 @@ export const runs: Run[] = [
       {
         id: 'n1',
         author: 'Marcus Hill',
-        roleTitle: 'Водій · Тягач 214',
+        roleTitle: pick('Driver · Truck 214', 'Водій · Тягач 214'),
         iso: '2026-10-28T14:15',
-        at: '28 жовт., 14:15',
-        text: 'Розвантажився на South Park Warehouse (Atlanta, GA). До кінця зміни 3.5 год водіння.',
+        at: pick('Oct 28, 2:15 PM', '28 жовт., 14:15'),
+        text: pick(
+          'Unloaded at South Park Warehouse (Atlanta, GA). 3.5 h driving time left on shift.',
+          'Розвантажився на South Park Warehouse (Atlanta, GA). До кінця зміни 3.5 год водіння.',
+        ),
       },
       {
         id: 'n2',
         author: 'Alex Mercer',
-        roleTitle: 'Старший диспетчер',
+        roleTitle: pick('Senior Dispatcher', 'Старший диспетчер'),
         iso: '2026-10-28T14:30',
-        at: '28 жовт., 14:30',
-        text: 'Шукаю зворотні вантажі з Atlanta, які дозволяють 10-годинний нічний відпочинок.',
+        at: pick('Oct 28, 2:30 PM', '28 жовт., 14:30'),
+        text: pick(
+          'Checking Atlanta backhauls that allow an overnight 10-hour rest.',
+          'Шукаю зворотні вантажі з Atlanta, які дозволяють 10-годинний нічний відпочинок.',
+        ),
       },
     ],
   },
   {
     id: '118',
-    truck: 'Тягач 118',
+    truck: truckLabel(118),
     driver: 'Dana Brooks',
     yardCity: 'Indianapolis',
     yardState: 'IN',
@@ -401,7 +415,7 @@ export const runs: Run[] = [
     location: {
       lng: -86.1581,
       lat: 39.7684,
-      label: 'База, Indianapolis, IN',
+      label: pick('Home yard, Indianapolis, IN', 'База, Indianapolis, IN'),
       at: '2026-10-28T06:00',
     },
     loads: [
@@ -425,14 +439,14 @@ export const runs: Run[] = [
         miles: 160,
         driveHours: 3.5,
         bol: '31904',
-        commodity: 'Сталеві рулони',
+        commodity: pick('Steel coils', 'Сталеві рулони'),
         status: 'Assigned',
       },
     ],
   },
   {
     id: '107',
-    truck: 'Тягач 107',
+    truck: truckLabel(107),
     driver: 'Luis Ortega',
     yardCity: 'Indianapolis',
     yardState: 'IN',
@@ -441,7 +455,7 @@ export const runs: Run[] = [
     location: {
       lng: -86.1581,
       lat: 39.7684,
-      label: 'База, Indianapolis, IN',
+      label: pick('Home yard, Indianapolis, IN', 'База, Indianapolis, IN'),
       at: '2026-10-26T15:40',
     },
     loads: [
@@ -464,7 +478,7 @@ export const runs: Run[] = [
         miles: 115,
         driveHours: 2.5,
         bol: '18452',
-        commodity: 'Побутова електроніка',
+        commodity: pick('Consumer electronics', 'Побутова електроніка'),
         status: 'Delivered',
         billingStatus: 'Invoiced',
       },
@@ -472,7 +486,7 @@ export const runs: Run[] = [
   },
   {
     id: '305',
-    truck: 'Тягач 305',
+    truck: truckLabel(305),
     driver: 'Elena Rostova',
     yardCity: 'Indianapolis',
     yardState: 'IN',
@@ -481,7 +495,7 @@ export const runs: Run[] = [
     location: {
       lng: -85.8338,
       lat: 38.7724,
-      label: 'Траса I-65 на північ, біля Scottsburg, IN',
+      label: pick('I-65 North near Scottsburg, IN', 'Траса I-65 на північ, біля Scottsburg, IN'),
       at: '2026-10-28T14:50',
     },
     loads: [
@@ -505,7 +519,7 @@ export const runs: Run[] = [
         miles: 290,
         driveHours: 5,
         bol: '55120',
-        commodity: 'Кліматичне обладнання',
+        commodity: pick('HVAC equipment', 'Кліматичне обладнання'),
         status: 'Delivered',
         billingStatus: 'POD received',
       },
@@ -529,7 +543,7 @@ export const runs: Run[] = [
         miles: 225,
         driveHours: 4,
         bol: '55892',
-        commodity: 'Бакалія',
+        commodity: pick('Dry groceries', 'Бакалія'),
         status: 'In transit',
       },
     ],
@@ -830,14 +844,14 @@ export type FleetTruck = {
 
 /** Trucks and their assigned drivers, used when booking a new run. */
 export const fleetRoster: FleetTruck[] = [
-  { truck: 'Тягач 412', driver: 'Sam Carter', drivingHoursLeft: 11 },
-  { truck: 'Тягач 226', driver: 'Priya Nair', drivingHoursLeft: 11 },
-  { truck: 'Тягач 331', driver: 'Jamal Wright', drivingHoursLeft: 9.5 },
-  { truck: 'Тягач 214', driver: 'Marcus Hill', drivingHoursLeft: 3.5 },
-  { truck: 'Тягач 118', driver: 'Dana Brooks', drivingHoursLeft: 8 },
-  // Luis Ortega отъездил смену и стоит на 10-годинному відпочинку.
-  { truck: 'Тягач 107', driver: 'Luis Ortega', drivingHoursLeft: 0 },
-  { truck: 'Тягач 305', driver: 'Elena Rostova', drivingHoursLeft: 5.5 },
+  { truck: truckLabel(412), driver: 'Sam Carter', drivingHoursLeft: 11 },
+  { truck: truckLabel(226), driver: 'Priya Nair', drivingHoursLeft: 11 },
+  { truck: truckLabel(331), driver: 'Jamal Wright', drivingHoursLeft: 9.5 },
+  { truck: truckLabel(214), driver: 'Marcus Hill', drivingHoursLeft: 3.5 },
+  { truck: truckLabel(118), driver: 'Dana Brooks', drivingHoursLeft: 8 },
+  // Luis Ortega finished his shift and is on a 10-hour rest.
+  { truck: truckLabel(107), driver: 'Luis Ortega', drivingHoursLeft: 0 },
+  { truck: truckLabel(305), driver: 'Elena Rostova', drivingHoursLeft: 5.5 },
 ];
 
 /**

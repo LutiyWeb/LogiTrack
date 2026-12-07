@@ -1,3 +1,4 @@
+import { pick } from '../i18n';
 import { extractPdfLines } from '../ratecon/pdfText';
 import { parseRateCon, type RateConField } from '../ratecon/parseRateCon';
 import { SEED_NOW, emptyDraft, type LoadDraft } from '../runs/seed';
@@ -205,7 +206,7 @@ export const seedInbox: InboxLoad[] = [
       pickupAt: '2026-11-11T08:00',
       deliveryCity: 'New York',
       deliveryState: 'NY',
-      commodity: 'Сонячні панелі',
+      commodity: pick('Solar panels', 'Сонячні панелі'),
     },
   },
   {
@@ -224,7 +225,7 @@ export const seedInbox: InboxLoad[] = [
       pickupAt: '2026-11-05T07:00',
       deliveryCity: 'Atlanta',
       deliveryState: 'GA',
-      commodity: 'Будматеріали',
+      commodity: pick('Building materials', 'Будматеріали'),
     },
   },
   {
@@ -244,7 +245,7 @@ export const seedInbox: InboxLoad[] = [
       pickupAt: '2026-11-03T06:00',
       deliveryCity: 'Columbus',
       deliveryState: 'OH',
-      commodity: 'Продукти, рефрижератор',
+      commodity: pick('Refrigerated groceries', 'Продукти, рефрижератор'),
     },
   },
   {
@@ -269,7 +270,7 @@ export const seedInbox: InboxLoad[] = [
       deliveryAt: '2026-10-30T11:30',
       miles: '115',
       driveHours: '2.5',
-      commodity: 'Сталеві листи',
+      commodity: pick('Steel sheets', 'Сталеві листи'),
     },
   },
 ];

@@ -47,7 +47,7 @@ describe('runs: invoicing, completed runs and run ids', () => {
   });
 
   it('names a new run after its truck number unless that run already exists', () => {
-    expect(newRunId('Тягач 412', [{ id: '214' }])).toBe('412');
-    expect(newRunId('Тягач 214', [{ id: '214' }])).not.toBe('214');
+    expect(newRunId('Truck 412', [{ id: '214' }])).toBe('412');
+    expect(newRunId('Truck 214', [{ id: '214' }])).not.toBe('214');
   });
 });

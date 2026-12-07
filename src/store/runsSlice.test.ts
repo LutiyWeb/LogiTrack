@@ -57,7 +57,7 @@ describe('Redux store (runsSlice, uiSlice, authSlice, and selectors)', () => {
 
     store.dispatch(openRun('214'));
     const before = selectOpenRun(store.getState())!;
-    expect(before.run.truck).toBe('Тягач 214');
+    expect(before.run.truck).toBe('Truck 214');
     expect(before.run.status).toBe('Empty return');
     expect(before.operatingCost).toBe(1791);
     expect(before.netProfit).toBe(1409);
@@ -165,7 +165,7 @@ describe('Redux store (runsSlice, uiSlice, authSlice, and selectors)', () => {
     const run214 = store.getState().runs.runs.find((r) => r.id === '214')!;
     expect(run214.loads[0].rate).toBe(3350);
     expect(run214.loads[0].detentionFee).toBe(150);
-    expect(run214.notes?.at(-1)?.text).toContain('Додано $150 за простій');
+    expect(run214.notes?.at(-1)?.text).toContain('Added $150 detention');
 
     store.dispatch(advanceLoadBilling({ runId: '214', loadId: 'hart' }));
     store.dispatch(invoiceCustomerLoads('Hart Freight'));
@@ -202,7 +202,7 @@ describe('Redux store (runsSlice, uiSlice, authSlice, and selectors)', () => {
     store.dispatch(
       loginWithCredentials({ email: 'alex@logitrack.app', password: 'wrong' }),
     );
-    expect(store.getState().auth.loginError).toBe('Невірний email або пароль');
+    expect(store.getState().auth.loginError).toBe('Invalid email or password');
 
     store.dispatch(
       loginWithCredentials({
@@ -240,7 +240,7 @@ describe('Redux store (runsSlice, uiSlice, authSlice, and selectors)', () => {
     const store = createAppStore();
     store.dispatch(
       bookRateCon({
-        target: { kind: 'new', runId: 'run-new', truck: 'Тягач 412', driver: 'Sam Carter', drivingHoursLeft: 11 },
+        target: { kind: 'new', runId: 'run-new', truck: 'Truck 412', driver: 'Sam Carter', drivingHoursLeft: 11 },
         draft: {
           ...emptyDraft,
           customer: 'Crestline Freight Brokerage',
@@ -262,7 +262,7 @@ describe('Redux store (runsSlice, uiSlice, authSlice, and selectors)', () => {
     );
 
     const opened = selectOpenRun(store.getState())!;
-    expect(opened.run.truck).toBe('Тягач 412');
+    expect(opened.run.truck).toBe('Truck 412');
     expect(opened.run.status).toBe('Planned');
     expect(opened.run.loads[0]).toMatchObject({
       loadNumber: 'CFB-240917',
@@ -271,7 +271,7 @@ describe('Redux store (runsSlice, uiSlice, authSlice, and selectors)', () => {
     });
     // Indianapolis → Louisville comes from the bundled table (115), the return leg from routing.
     expect(opened.emptyMiles).toBe(115 + 464);
-    expect(opened.run.notes?.at(-1)?.text).toContain('Створено вантаж CFB-240917');
+    expect(opened.run.notes?.at(-1)?.text).toContain('Booked load CFB-240917');
     expect(opened.run.notes?.at(-1)?.text).toContain('$1,850');
   });
 
@@ -301,7 +301,7 @@ describe('Redux store (runsSlice, uiSlice, authSlice, and selectors)', () => {
     for (let index = 0; index < 4; index += 1) {
       store.dispatch(
         bookRateCon({
-          target: { kind: 'new', runId: `run-${index}`, truck: `Тягач ${900 + index}`, driver: 'Test Driver', drivingHoursLeft: 11 },
+          target: { kind: 'new', runId: `run-${index}`, truck: `Truck ${900 + index}`, driver: 'Test Driver', drivingHoursLeft: 11 },
           draft: { ...emptyDraft, customer: 'Test', rate: '1000', pickupCity: 'Dayton', pickupState: 'OH', deliveryCity: 'Columbus', deliveryState: 'OH', miles: '70' },
           legMiles: {},
           author: 'Alex Mercer',

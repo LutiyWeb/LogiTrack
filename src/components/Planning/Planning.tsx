@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { seedDrivers } from '../../drivers/drivers';
-import { t } from '../../i18n';
+import { DATE_LOCALE, t } from '../../i18n';
 import { emptyManualLoad } from '../../inbox/inbox';
 import {
   buildEvents,
@@ -27,11 +27,11 @@ const kinds: EventKind[] = [
   'document',
 ];
 
-const monthFormatter = new Intl.DateTimeFormat('uk-UA', {
+const monthFormatter = new Intl.DateTimeFormat(DATE_LOCALE, {
   month: 'long',
   year: 'numeric',
 });
-const dayFormatter = new Intl.DateTimeFormat('uk-UA', {
+const dayFormatter = new Intl.DateTimeFormat(DATE_LOCALE, {
   weekday: 'long',
   day: 'numeric',
   month: 'long',

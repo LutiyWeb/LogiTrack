@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalDialog } from '../../hooks/useModalDialog';
-import { t } from '../../i18n';
+import { locale, setLocale, t } from '../../i18n';
 import { formatWhen } from '../../runs/seed';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { selectCurrentUser } from '../../store/slices/authSlice';
@@ -18,6 +18,7 @@ function SupportDialog({ sectionLabel, onClose }: { sectionLabel: string; onClos
   const [kind, setKind] = useState<Kind>('bug');
   const [urgent, setUrgent] = useState(false);
   const [text, setText] = useState('');
+  const [showLangSwitch, setShowLangSwitch] = useState(locale === 'uk');
   const dialogRef = useModalDialog<HTMLFormElement>();
   // Время открытия окна — фиксируем один раз.
   const [openedAt] = useState(() => formatWhen(new Date().toISOString()));
@@ -58,7 +59,9 @@ function SupportDialog({ sectionLabel, onClose }: { sectionLabel: string; onClos
       <form ref={dialogRef} tabIndex={-1} className="ratecon__dialog" onSubmit={submit}>
         <header className="ratecon__head">
           <div>
-            <h2 className="runs__subtitle">{t.support.title}</h2>
+            <h2 className="runs__subtitle" onDoubleClick={() => setShowLangSwitch((v) => !v)}>
+              {t.support.title}
+            </h2>
             <p className="ratecon__sub">{t.support.subtitle}</p>
           </div>
           <button type="button" className="ratecon__close" aria-label={t.common.close} onClick={onClose}>
@@ -109,6 +112,17 @@ function SupportDialog({ sectionLabel, onClose }: { sectionLabel: string; onClos
         </div>
 
         <footer className="ratecon__footer">
+          {showLangSwitch && (
+            <div style={{ marginRight: 'auto' }}>
+              <button
+                type="button"
+                className="runs__button runs__button--tertiary"
+                onClick={() => setLocale(locale === 'en' ? 'uk' : 'en')}
+              >
+                {locale === 'en' ? 'Language: EN / UA' : 'Мова: UA / EN'}
+              </button>
+            </div>
+          )}
           <button type="button" className="runs__button runs__button--tertiary" onClick={onClose}>
             {t.common.cancel}
           </button>

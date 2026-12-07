@@ -6,31 +6,31 @@ import { loginAsUser } from '../../store/slices/authSlice';
 import { sendChatMessage } from '../../store/slices/chatsSlice';
 import { createAppStore } from '../../store/store';
 
-describe('Чати', () => {
+describe('Chats', () => {
   it('shows chats and sends a reply; chat messages stay out of the run log', async () => {
     const user = userEvent.setup();
     const store = createAppStore();
     store.dispatch(loginAsUser('dispatcher'));
     render(<App customStore={store} />);
 
-    const navItem = screen.getByRole('button', { name: /Чати/ });
+    const navItem = screen.getByRole('button', { name: /Chats/ });
     expect(within(navItem).getByText('3')).toBeInTheDocument();
 
     await user.click(navItem);
     await user.click(screen.getByRole('button', { name: /Marcus Hill/ }));
-    expect(screen.getByText(/вже 2 години на складі/)).toBeInTheDocument();
-    expect(within(screen.getByRole('button', { name: /Чати/ })).getByText('2')).toBeInTheDocument();
+    expect(screen.getByText(/at the dock for 2 hours now/)).toBeInTheDocument();
+    expect(within(screen.getByRole('button', { name: /Chats/ })).getByText('2')).toBeInTheDocument();
 
-    await user.type(screen.getByPlaceholderText('Відповідь піде в WhatsApp…'), 'Беремо зворотний з Marietta');
-    await user.click(screen.getByRole('button', { name: 'Надіслати' }));
-    expect(screen.getByText('Беремо зворотний з Marietta')).toBeInTheDocument();
+    await user.type(screen.getByPlaceholderText('Reply will be sent via WhatsApp…'), 'Taking the Marietta backhaul');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    expect(screen.getByText('Taking the Marietta backhaul')).toBeInTheDocument();
 
-    // Переписка в журнал рейса не дублируется, записи диспетчера остаются.
-    await user.click(screen.getByRole('button', { name: 'Відкрити рейс · Тягач 214' }));
-    const feed = screen.getByRole('region', { name: 'Журнал диспетчера' });
-    expect(within(feed).queryByText(/вже 2 години на складі/)).not.toBeInTheDocument();
-    expect(within(feed).queryByText('Беремо зворотний з Marietta')).not.toBeInTheDocument();
-    expect(within(feed).getByText(/Розвантажився на South Park Warehouse/)).toBeInTheDocument();
+    // Chat messages stay out of the dispatch log, while dispatch notes remain.
+    await user.click(screen.getByRole('button', { name: 'Open run · Truck 214' }));
+    const feed = screen.getByRole('region', { name: 'Dispatch log' });
+    expect(within(feed).queryByText(/at the dock for 2 hours now/)).not.toBeInTheDocument();
+    expect(within(feed).queryByText('Taking the Marietta backhaul')).not.toBeInTheDocument();
+    expect(within(feed).getByText(/Unloaded at South Park Warehouse/)).toBeInTheDocument();
   });
 
   it('marks a chat as read when it is opened', async () => {
@@ -39,10 +39,10 @@ describe('Чати', () => {
     store.dispatch(loginAsUser('dispatcher'));
     render(<App customStore={store} />);
 
-    await user.click(screen.getByRole('button', { name: /Чати/ }));
+    await user.click(screen.getByRole('button', { name: /Chats/ }));
     await user.click(screen.getByRole('button', { name: /Marcus Hill/ }));
     expect(store.getState().chats.chats.find((chat) => chat.driver === 'Marcus Hill')?.unread).toBe(0);
-    expect(within(screen.getByRole('button', { name: /Чати/ })).getByText('2')).toBeInTheDocument();
+    expect(within(screen.getByRole('button', { name: /Chats/ })).getByText('2')).toBeInTheDocument();
   });
 
   it('opens the chat panel from any page and from a run, and closes it with Esc', async () => {
@@ -51,29 +51,29 @@ describe('Чати', () => {
     store.dispatch(loginAsUser('dispatcher'));
     render(<App customStore={store} />);
 
-    // Кнопка панели со счётчиком непрочитанных.
-    const launcher = screen.getByRole('button', { name: 'Панель чатів' });
+    // Chat panel launcher with unread count badge.
+    const launcher = screen.getByRole('button', { name: 'Chat panel' });
     expect(within(launcher).getByText('3')).toBeInTheDocument();
     await user.click(launcher);
-    const panel = screen.getByRole('dialog', { name: 'Панель чатів' });
-    expect(within(panel).getByRole('list', { name: 'Список чатів' })).toBeInTheDocument();
+    const panel = screen.getByRole('dialog', { name: 'Chat panel' });
+    expect(within(panel).getByRole('list', { name: 'Chat list' })).toBeInTheDocument();
 
-    // Поиск и фильтр «Непрочитані».
-    await user.click(within(panel).getByRole('button', { name: /Непрочитані/ }));
+    // Search and Unread filter.
+    await user.click(within(panel).getByRole('button', { name: /Unread/ }));
     expect(within(panel).queryByText('Dana Brooks')).not.toBeInTheDocument();
-    await user.click(within(panel).getByRole('button', { name: /Непрочитані/ }));
+    await user.click(within(panel).getByRole('button', { name: /Unread/ }));
     await user.type(within(panel).getByRole('searchbox'), 'Dana');
     expect(within(panel).getByText('Dana Brooks')).toBeInTheDocument();
     expect(within(panel).queryByText('Marcus Hill')).not.toBeInTheDocument();
 
     await user.keyboard('{Escape}');
-    expect(screen.queryByRole('dialog', { name: 'Панель чатів' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Chat panel' })).not.toBeInTheDocument();
 
-    // Из рейса — сразу на переписку с водителем рейса.
-    await user.click(screen.getByRole('button', { name: 'Рейси' }));
-    await user.click(screen.getByRole('button', { name: /Тягач 214/ }));
-    await user.click(screen.getByRole('button', { name: 'Чат з водієм' }));
-    expect(within(screen.getByRole('dialog', { name: 'Панель чатів' })).getByText(/вже 2 години на складі/)).toBeInTheDocument();
+    // From a run, opens directly to that driver's thread.
+    await user.click(screen.getByRole('button', { name: 'Runs' }));
+    await user.click(screen.getByRole('button', { name: /Truck 214/ }));
+    await user.click(screen.getByRole('button', { name: 'Driver chat' }));
+    expect(within(screen.getByRole('dialog', { name: 'Chat panel' })).getByText(/at the dock for 2 hours now/)).toBeInTheDocument();
   });
 
   it('shows only the latest messages and loads older ones on request', async () => {
@@ -81,16 +81,16 @@ describe('Чати', () => {
     const store = createAppStore();
     store.dispatch(loginAsUser('dispatcher'));
     for (let i = 0; i < 45; i += 1) {
-      store.dispatch(sendChatMessage({ driver: 'Dana Brooks', author: 'Alex Mercer', text: `Повідомлення ${i}` }));
+      store.dispatch(sendChatMessage({ driver: 'Dana Brooks', author: 'Alex Mercer', text: `Message ${i}` }));
     }
     render(<App customStore={store} />);
 
-    await user.click(screen.getByRole('button', { name: /Чати/ }));
+    await user.click(screen.getByRole('button', { name: /Chats/ }));
     await user.click(screen.getByRole('button', { name: /Dana Brooks/ }));
-    expect(screen.getByText('Повідомлення 44')).toBeInTheDocument();
-    expect(screen.queryByText('Повідомлення 0')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Показати раніші/ }));
-    await user.click(screen.getByRole('button', { name: /Показати раніші/ }));
-    expect(screen.getByText('Повідомлення 0')).toBeInTheDocument();
+    expect(screen.getByText('Message 44')).toBeInTheDocument();
+    expect(screen.queryByText('Message 0')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Show earlier/ }));
+    await user.click(screen.getByRole('button', { name: /Show earlier/ }));
+    expect(screen.getByText('Message 0')).toBeInTheDocument();
   });
 });

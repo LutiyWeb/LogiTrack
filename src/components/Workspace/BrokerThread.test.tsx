@@ -6,7 +6,7 @@ import { loginAsUser } from '../../store/slices/authSlice';
 import { openRun } from '../../store/slices/runsSlice';
 import { createAppStore } from '../../store/store';
 
-describe('Переписка з брокером', () => {
+describe('Broker thread', () => {
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -19,25 +19,25 @@ describe('Переписка з брокером', () => {
     store.dispatch(openRun('214'));
     render(<App customStore={store} />);
 
-    await user.click(screen.getByRole('button', { name: 'Брокер' }));
-    expect(screen.getByText('Кому: dispatch@hartfreight.example')).toBeInTheDocument();
-    expect(screen.getByText(/простій понад 2 год погодили/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Broker' }));
+    expect(screen.getByText('To: dispatch@hartfreight.example')).toBeInTheDocument();
+    expect(screen.getByText(/approved \$150 detention/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Затримка' }));
-    await user.click(screen.getByRole('button', { name: 'Надіслати брокеру' }));
-    expect(screen.getByText('Лист надіслано: Hart Freight')).toBeInTheDocument();
-    expect(screen.getByText(/водій затримується орієнтовно на 2 год/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Delay' }));
+    await user.click(screen.getByRole('button', { name: 'Send to broker' }));
+    expect(screen.getByText('Email sent to Hart Freight')).toBeInTheDocument();
+    expect(screen.getByText(/driver is running roughly 2 hours behind/)).toBeInTheDocument();
 
     await act(async () => {
       vi.advanceTimersByTime(3100);
     });
-    expect(screen.getByText('Нова відповідь від Hart Freight')).toBeInTheDocument();
-    expect(screen.getByText(/нове вікно доставки погоджено/)).toBeInTheDocument();
+    expect(screen.getByText('New reply from Hart Freight')).toBeInTheDocument();
+    expect(screen.getByText(/confirmed the updated delivery window/)).toBeInTheDocument();
 
-    await user.type(screen.getByPlaceholderText('Напишіть брокеру або оберіть шаблон…'), 'Погодили нове ETA 18:00');
-    await user.click(screen.getByRole('button', { name: 'Записати дзвінок' }));
-    expect(screen.getByText('Дзвінок: Погодили нове ETA 18:00')).toBeInTheDocument();
+    await user.type(screen.getByPlaceholderText('Message the broker or pick a template…'), 'Confirmed new ETA 6:00 PM');
+    await user.click(screen.getByRole('button', { name: 'Log call' }));
+    expect(screen.getByText('Call: Confirmed new ETA 6:00 PM')).toBeInTheDocument();
     const toasts = screen.getByRole('status');
-    expect(within(toasts).getByText('Дзвінок записано в переписку вантажу')).toBeInTheDocument();
+    expect(within(toasts).getByText('Call logged to load thread')).toBeInTheDocument();
   });
 });
